@@ -1,0 +1,26 @@
+# Online Shopping Management System
+
+A simple, console-based Online Shopping Management System built in Java demonstrating core Object-Oriented Programming (OOP) concepts.
+
+## OOP Concepts Used
+
+- **Abstraction**: `Product` and `User` abstract classes; `Payment` interface
+- **Encapsulation**: Private attributes with controlled getters and methods across all classes
+- **Inheritance**: `Electronics`, `Clothing`, and `Grocery` extend `Product`; `Customer` and `Admin` extend `User`
+- **Polymorphism**:
+  - Method Overriding (`getCategory()`, `getExtraInfo()`, `getDiscountPercent()`, `getRole()`, `pay()`)
+  - Method Overloading (`searchProduct(String keyword)` and `searchProduct(double maxPrice)`)
+- **Composition**: `Customer` owns a `Cart` and order history (`ArrayList<Order>`)
+- **Exception Handling**: Custom `OutOfStockException` for inventory validation
+
+## Features
+
+- **Customer Portal**: Browse products, search by keyword/category or maximum price, add/remove items in cart, checkout with Card / UPI / Cash on Delivery, print receipts, and view order history.
+- **Admin Portal**: Login (`admin` / `1234`), view inventory, add new products, restock products, and view all orders & total store revenue.
+
+## How to Run
+
+```bash
+javac *.java
+java Main
+```
