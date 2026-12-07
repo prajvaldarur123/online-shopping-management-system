@@ -38,6 +38,10 @@ public class Store {
         return admin.login(username, password);
     }
 
+    public ArrayList<Product> getProducts() {
+        return products;
+    }
+
     public void addProduct(Product p) {
         products.add(p);
         db.insertProduct(p);
@@ -109,11 +113,11 @@ public class Store {
         System.out.println("=======================================================================================");
     }
 
-    public void checkout(Customer customer, Payment payment) throws OutOfStockException {
+    public Order checkout(Customer customer, Payment payment) throws OutOfStockException {
         Cart cart = customer.getCart();
         if (cart.isEmpty()) {
             System.out.println("Cart is empty.");
-            return;
+            return null;
         }
         for (CartItem item : cart.getItems()) {
             if (item.getQuantity() > item.getProduct().getStock()) {
@@ -137,6 +141,7 @@ public class Store {
 
         System.out.println("\nOrder placed successfully!");
         order.printReceipt();
+        return order;
     }
 
     public void showCustomerOrders(String email) {
@@ -145,5 +150,13 @@ public class Store {
 
     public void showAllOrders() {
         db.showAllOrders();
+    }
+
+    public String getOrdersJson(String email) {
+        return db.getOrdersJson(email);
+    }
+
+    public double getTotalRevenue() {
+        return db.getTotalRevenue();
     }
 }

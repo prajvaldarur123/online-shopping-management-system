@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart - Online Shopping Management System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="brand">
+            <span class="brand-logo">SC</span>
+            <div>
+                <h1>SmartCart</h1>
+                <p>Online Shopping Management System</p>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button id="tab-customer" class="tab-btn active" onclick="switchPortal('customer')">Customer Portal</button>
+            <button id="tab-admin" class="tab-btn" onclick="switchPortal('admin')">Admin Portal</button>
+        </nav>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <main class="container">
+        <section id="customer-section">
+            <div class="customer-bar card">
+                <div class="customer-inputs">
+                    <div class="field">
+                        <label for="cust-name">Customer Name</label>
+                        <input id="cust-name" type="text" placeholder="Enter your name" value="Guest Customer">
+                    </div>
+                    <div class="field">
+                        <label for="cust-email">Customer Email</label>
+                        <input id="cust-email" type="email" placeholder="Enter your email" value="guest@shop.com">
+                    </div>
+                    <button class="btn btn-outline" onclick="loadCustomerOrders()">View My Orders</button>
+                </div>
+            </div>
+
+            <div class="shop-layout">
+                <div class="catalog-area">
+                    <div class="filter-bar card">
+                        <input id="search-keyword" type="text" placeholder="Search by name or category..." oninput="renderProducts()">
+                        <input id="search-max-price" type="number" placeholder="Max Price (Rs.)" oninput="renderProducts()">
+                        <div class="category-pills">
+                            <button class="pill active" onclick="setCategoryFilter('All', this)">All</button>
+                            <button class="pill" onclick="setCategoryFilter('Electronics', this)">Electronics</button>
+                            <button class="pill" onclick="setCategoryFilter('Clothing', this)">Clothing</button>
+                            <button class="pill" onclick="setCategoryFilter('Grocery', this)">Grocery</button>
+                        </div>
+                    </div>
+
+                    <div id="product-grid" class="product-grid"></div>
+
+                    <div id="customer-orders-card" class="card orders-box hidden">
+                        <div class="section-header">
+                            <h2>My Order History</h2>
+                            <button class="btn btn-small btn-outline" onclick="hideCustomerOrders()">Close</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Payment Mode</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customer-orders-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="cart-sidebar card">
+                    <div class="section-header">
+                        <h2>Shopping Cart (<span id="cart-count">0</span>)</h2>
+                        <button class="btn btn-small btn-danger-outline" onclick="clearCart()">Clear</button>
+                    </div>
+
+                    <div id="cart-items" class="cart-items">
+                        <p class="empty-msg">Your cart is empty.</p>
+                    </div>
+
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Total Payable</span>
+                            <strong id="cart-total">Rs. 0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="checkout-box">
+                        <h3>Payment Method</h3>
+                        <select id="payment-type" onchange="updatePaymentFields()">
+                            <option value="CARD">Credit / Debit Card</option>
+                            <option value="UPI">UPI Payment</option>
+                            <option value="COD">Cash on Delivery</option>
+                        </select>
+
+                        <div id="pay-field-1" class="field">
+                            <label id="pay-label-1" for="pay-input-1">Card Holder Name</label>
+                            <input id="pay-input-1" type="text" placeholder="Enter card holder name">
+                        </div>
+
+                        <div id="pay-field-2" class="field">
+                            <label id="pay-label-2" for="pay-input-2">Card Number</label>
+                            <input id="pay-input-2" type="text" placeholder="1234 5678 1234 5678">
+                        </div>
+
+                        <button class="btn btn-primary full-width" onclick="checkout()">Checkout & Pay</button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="admin-section" class="hidden">
+            <div id="admin-login-box" class="card login-card">
+                <h2>Admin Portal Login</h2>
+                <p class="subtext">Sign in to manage inventory, add products, and monitor store revenue.</p>
+                <div class="field">
+                    <label for="admin-user">Username</label>
+                    <input id="admin-user" type="text" placeholder="admin">
+                </div>
+                <div class="field">
+                    <label for="admin-pass">Password</label>
+                    <input id="admin-pass" type="password" placeholder="1234">
+                </div>
+                <button class="btn btn-primary full-width" onclick="adminLogin()">Login as Admin</button>
+            </div>
+
+            <div id="admin-dashboard" class="hidden">
+                <div class="section-header">
+                    <h2>Admin Dashboard</h2>
+                    <button class="btn btn-danger-outline" onclick="adminLogout()">Logout</button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <span>Total Products</span>
+                        <strong id="kpi-products">0</strong>
+                    </div>
+                    <div class="card kpi-card">
+                        <span>Total Stock Units</span>
+                        <strong id="kpi-stock">0</strong>
+                    </div>
+                    <div class="card kpi-card">
+                        <span>Total Orders</span>
+                        <strong id="kpi-orders">0</strong>
+                    </div>
+                    <div class="card kpi-card highlight">
+                        <span>Total Store Revenue</span>
+                        <strong id="kpi-revenue">Rs. 0.00</strong>
+                    </div>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3>Add New Product</h3>
+                        <div class="field">
+                            <label for="new-category">Category</label>
+                            <select id="new-category" onchange="updateExtraLabel()">
+                                <option value="Electronics">Electronics (10% Off)</option>
+                                <option value="Clothing">Clothing (15% Off)</option>
+                                <option value="Grocery">Grocery (5% Off)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="new-name">Product Name</label>
+                            <input id="new-name" type="text" placeholder="e.g., Wireless Mouse">
+                        </div>
+                        <div class="two-col">
+                            <div class="field">
+                                <label for="new-price">Price (Rs.)</label>
+                                <input id="new-price" type="number" placeholder="999">
+                            </div>
+                            <div class="field">
+                                <label for="new-stock">Initial Stock</label>
+                                <input id="new-stock" type="number" placeholder="10">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label id="new-extra-label" for="new-extra">Warranty (Months)</label>
+                            <input id="new-extra" type="text" placeholder="12">
+                        </div>
+                        <button class="btn btn-primary full-width" onclick="addProduct()">Add Product to Database</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Inventory Management</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>Offer Price</th>
+                                        <th>Stock</th>
+                                        <th>Restock</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-inventory-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card orders-box">
+                    <h3>All Customer Orders</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Payment Mode</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="receipt-modal" class="modal hidden">
+        <div class="modal-content card">
+            <div class="receipt-badge">Order Confirmed</div>
+            <h2>Order Receipt</h2>
+            <div id="receipt-details" class="receipt-details"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="window.print()">Print Receipt</button>
+                <button class="btn btn-primary" onclick="closeReceipt()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

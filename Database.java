@@ -236,4 +236,59 @@ public class Database {
             System.out.println("Error reading orders: " + e.getMessage());
         }
     }
+
+    public String getOrdersJson(String email) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+        boolean hasEmail = (email != null && !email.trim().isEmpty());
+        String sql = hasEmail
+                ? "SELECT order_id, customer_name, customer_email, payment_mode, total_amount FROM orders WHERE LOWER(customer_email) = LOWER(?) ORDER BY order_id DESC"
+                : "SELECT order_id, customer_name, customer_email, payment_mode, total_amount FROM orders ORDER BY order_id DESC";
+
+        try (Connection conn = connect(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (hasEmail) {
+                ps.setString(1, email.trim());
+            }
+            ResultSet rs = ps.executeQuery();
+            boolean first = true;
+            while (rs.next()) {
+                if (!first) {
+                    sb.append(",");
+                }
+                first = false;
+                sb.append("{");
+                sb.append("\"orderId\":\"").append(escapeJson(rs.getString("order_id"))).append("\",");
+                sb.append("\"customerName\":\"").append(escapeJson(rs.getString("customer_name"))).append("\",");
+                sb.append("\"customerEmail\":\"").append(escapeJson(rs.getString("customer_email"))).append("\",");
+                sb.append("\"paymentMode\":\"").append(escapeJson(rs.getString("payment_mode"))).append("\",");
+                sb.append("\"totalAmount\":").append(String.format("%.2f", rs.getDouble("total_amount")));
+                sb.append("}");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error reading orders JSON: " + e.getMessage());
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    public double getTotalRevenue() {
+        String sql = "SELECT SUM(total_amount) AS total FROM orders";
+        try (Connection conn = connect();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error reading revenue: " + e.getMessage());
+        }
+        return 0.0;
+    }
+
+    private String escapeJson(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
 }
