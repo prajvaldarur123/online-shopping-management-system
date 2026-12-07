@@ -72,7 +72,7 @@ public class Main {
                     checkoutMenu(customer);
                     break;
                 case 6:
-                    store.showOrders(customer.getOrders());
+                    store.showCustomerOrders(customer.getEmail());
                     break;
                 case 7:
                     break;
@@ -279,18 +279,14 @@ public class Main {
         store.showProducts();
         System.out.print("Enter Product ID to restock: ");
         String id = sc.nextLine();
-        Product p = store.findProductById(id);
-
-        if (p == null) {
-            System.out.println("Product not found.");
-            return;
-        }
-
         System.out.print("Enter quantity to add: ");
         int qty = sc.nextInt();
         sc.nextLine();
 
-        p.addStock(qty);
-        System.out.println("Stock updated successfully.");
+        if (store.restockProduct(id, qty)) {
+            System.out.println("Stock updated successfully.");
+        } else {
+            System.out.println("Invalid product ID or quantity.");
+        }
     }
 }

@@ -15,6 +15,8 @@ public abstract class Product {
 
     public abstract String getExtraInfo();
 
+    public abstract String getRawExtraValue();
+
     public abstract double getDiscountPercent();
 
     public String getId() {

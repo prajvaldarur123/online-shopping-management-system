@@ -23,6 +23,10 @@ public class Order {
         return customer;
     }
 
+    public ArrayList<CartItem> getItems() {
+        return items;
+    }
+
     public Payment getPayment() {
         return payment;
     }

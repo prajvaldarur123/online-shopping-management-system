@@ -17,6 +17,11 @@ public class Electronics extends Product {
     }
 
     @Override
+    public String getRawExtraValue() {
+        return String.valueOf(warrantyMonths);
+    }
+
+    @Override
     public double getDiscountPercent() {
         return 10.0;
     }

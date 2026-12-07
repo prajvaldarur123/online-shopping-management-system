@@ -2,27 +2,31 @@ import java.util.ArrayList;
 
 public class Store {
     private ArrayList<Product> products;
-    private ArrayList<Order> orders;
+    private Database db;
     private Admin admin;
     private int productCount;
     private int orderCount;
 
     public Store() {
-        products = new ArrayList<Product>();
-        orders = new ArrayList<Order>();
+        db = new Database();
+        db.setupTables();
         admin = new Admin("Store Admin", "admin@shop.com", "admin", "1234");
-        productCount = 100;
-        orderCount = 1000;
-        addSampleProducts();
+        products = db.loadProducts();
+        productCount = db.getNextProductNumber();
+        orderCount = db.getNextOrderNumber();
+
+        if (products.isEmpty()) {
+            addSampleProducts();
+        }
     }
 
     private void addSampleProducts() {
-        products.add(new Electronics(nextProductId(), "Bluetooth Earbuds", 1500, 15, 12));
-        products.add(new Electronics(nextProductId(), "Smart Watch", 3000, 10, 24));
-        products.add(new Clothing(nextProductId(), "Cotton T-Shirt", 600, 25, "L"));
-        products.add(new Clothing(nextProductId(), "Denim Jacket", 1800, 12, "M"));
-        products.add(new Grocery(nextProductId(), "Coffee Powder", 350, 30, "2027-05-10"));
-        products.add(new Grocery(nextProductId(), "Green Tea Pack", 250, 40, "2027-08-20"));
+        addProduct(new Electronics(nextProductId(), "Bluetooth Earbuds", 1500, 15, 12));
+        addProduct(new Electronics(nextProductId(), "Smart Watch", 3000, 10, 24));
+        addProduct(new Clothing(nextProductId(), "Cotton T-Shirt", 600, 25, "L"));
+        addProduct(new Clothing(nextProductId(), "Denim Jacket", 1800, 12, "M"));
+        addProduct(new Grocery(nextProductId(), "Coffee Powder", 350, 30, "2027-05-10"));
+        addProduct(new Grocery(nextProductId(), "Green Tea Pack", 250, 40, "2027-08-20"));
     }
 
     public String nextProductId() {
@@ -36,6 +40,17 @@ public class Store {
 
     public void addProduct(Product p) {
         products.add(p);
+        db.insertProduct(p);
+    }
+
+    public boolean restockProduct(String id, int qty) {
+        Product p = findProductById(id);
+        if (p == null || qty <= 0) {
+            return false;
+        }
+        p.addStock(qty);
+        db.updateStock(p.getId(), p.getStock());
+        return true;
     }
 
     public Product findProductById(String id) {
@@ -109,12 +124,14 @@ public class Store {
         payment.pay(total);
 
         for (CartItem item : cart.getItems()) {
-            item.getProduct().reduceStock(item.getQuantity());
+            Product p = item.getProduct();
+            p.reduceStock(item.getQuantity());
+            db.updateStock(p.getId(), p.getStock());
         }
 
         orderCount++;
         Order order = new Order("ORD" + orderCount, customer, cart.getItems(), payment, total);
-        orders.add(order);
+        db.saveOrder(order);
         customer.addOrder(order);
         cart.clear();
 
@@ -122,30 +139,11 @@ public class Store {
         order.printReceipt();
     }
 
-    public void showOrders(ArrayList<Order> orderList) {
-        if (orderList.isEmpty()) {
-            System.out.println("\nNo orders found.");
-            return;
-        }
-        System.out.println("\n=================================================================");
-        System.out.printf("%-10s %-18s %-18s %-12s%n", "Order ID", "Customer", "Payment", "Total");
-        System.out.println("-----------------------------------------------------------------");
-        for (Order o : orderList) {
-            System.out.printf("%-10s %-18s %-18s Rs. %-8.2f%n",
-                    o.getOrderId(),
-                    o.getCustomer().getName(),
-                    o.getPayment().getMode(),
-                    o.getTotalAmount());
-        }
-        System.out.println("=================================================================");
+    public void showCustomerOrders(String email) {
+        db.showCustomerOrders(email);
     }
 
     public void showAllOrders() {
-        showOrders(orders);
-        double revenue = 0;
-        for (Order o : orders) {
-            revenue = revenue + o.getTotalAmount();
-        }
-        System.out.printf("Total Store Revenue: Rs. %.2f%n", revenue);
+        db.showAllOrders();
     }
 }

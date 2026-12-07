@@ -17,6 +17,11 @@ public class Clothing extends Product {
     }
 
     @Override
+    public String getRawExtraValue() {
+        return size;
+    }
+
+    @Override
     public double getDiscountPercent() {
         return 15.0;
     }

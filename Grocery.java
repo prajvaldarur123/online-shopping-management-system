@@ -17,6 +17,11 @@ public class Grocery extends Product {
     }
 
     @Override
+    public String getRawExtraValue() {
+        return expiryDate;
+    }
+
+    @Override
     public double getDiscountPercent() {
         return 5.0;
     }
